@@ -1,0 +1,70 @@
+# =========================
+# Ambiente e segredos
+# =========================
+.env
+.env.*
+!.env.example
+secrets.json
+*.secrets
+config.ini
+
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# Ambientes virtuais
+venv/
+env/
+.venv/
+
+# Build / distribuição
+build/
+dist/
+sdist/
+wheels/
+*.egg-info/
+*.egg
+
+# =========================
+# Dados locais de execução
+# =========================
+logs/
+*.log
+storage/
+src/lpr_webhook/static/captures/*
+!src/lpr_webhook/static/captures/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# =========================
+# IDE / sistema operacional
+# =========================
+.vscode/
+.idea/
+*.suo
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =========================
+# Temporários
+# =========================
+*.tmp
+*.temp
+nohup.out
