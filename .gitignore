@@ -42,12 +42,9 @@ wheels/
 # =========================
 logs/
 *.log
-storage/
+*.jsonl
 src/lpr_webhook/static/captures/*
 !src/lpr_webhook/static/captures/.gitkeep
-*.db
-*.sqlite
-*.sqlite3
 
 # =========================
 # IDE / sistema operacional
