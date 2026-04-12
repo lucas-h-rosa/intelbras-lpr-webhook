@@ -5,3 +5,4 @@ waitress
 requests
 psycopg2-binary
 python-dotenv
+rich
