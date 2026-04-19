@@ -15,15 +15,15 @@ load_dotenv(os.path.join(_PROJECT_ROOT, ".env"))
 def _get_webhook_port():
     value = os.getenv("WEBHOOK_PORT", "").strip()
     if not value:
-        raise ValueError("WEBHOOK_PORT não definido no .env")
+        raise ValueError("WEBHOOK_PORT is not set in .env")
 
     try:
         port = int(value)
     except ValueError as exc:
-        raise ValueError(f"WEBHOOK_PORT inválido: {value}") from exc
+        raise ValueError(f"Invalid WEBHOOK_PORT: {value}") from exc
 
     if port < 1 or port > 65535:
-        raise ValueError(f"WEBHOOK_PORT inválido: {value}")
+        raise ValueError(f"Invalid WEBHOOK_PORT: {value}")
 
     return port
 
@@ -37,7 +37,7 @@ def send_fake_plate(plate_number, vehicle_color="Black", plate_color="White"):
     try:
         port = _get_webhook_port()
     except ValueError as error:
-        print(f"Erro de configuração: {error}")
+        print(f"Configuration error: {error}")
         return False
 
     host = _get_webhook_host()
@@ -69,12 +69,12 @@ def send_fake_plate(plate_number, vehicle_color="Black", plate_color="White"):
 
     try:
         response = requests.post(url, json=payload, timeout=10)
-        print(f"Placa {plate_number} enviada com sucesso.")
+        print(f"Plate {plate_number} sent successfully.")
         print(f"Status: {response.status_code}")
-        print(f"Resposta: {response.json()}")
+        print(f"Response: {response.json()}")
         return True
     except Exception as error:
-        print(f"Erro ao enviar placa {plate_number}: {error}")
+        print(f"Error sending plate {plate_number}: {error}")
         return False
 
 
@@ -87,11 +87,11 @@ if __name__ == "__main__":
         "EFG5678",
     ]
 
-    print("Enviando placas de teste...")
+    print("Sending test plates...")
     for plate in test_plates:
         send_fake_plate(plate)
         print("-" * 40)
 
-    custom_plate = input("Digite uma placa personalizada (ou Enter para sair): ").strip()
+    custom_plate = input("Enter a custom plate (or press Enter to exit): ").strip()
     if custom_plate:
         send_fake_plate(custom_plate)

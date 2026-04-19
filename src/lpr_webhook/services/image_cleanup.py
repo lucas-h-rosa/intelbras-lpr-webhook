@@ -23,7 +23,7 @@ def cleanup_old_images(directory, days=15):
                 removed += 1
 
         if removed > 0:
-            logger.info(f"Limpeza automática: {removed} imagem(ns) removida(s)")
+            logger.info(f"Automatic cleanup: removed {removed} old capture image(s)")
 
     except Exception as exc:
-        logger.error(f"Erro na limpeza de imagens: {exc}", exc_info=True)
+        logger.error(f"Error cleaning up capture images: {exc}", exc_info=True)
