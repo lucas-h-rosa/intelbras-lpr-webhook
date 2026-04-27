@@ -17,14 +17,14 @@ def _frontend_access_allowed():
     client_ip = get_client_ip(request)
     if is_ip_allowed(client_ip, config.frontend_allowed_ips):
         return True
-    logger.warning(f"Acesso negado ao frontend para IP {client_ip or 'desconhecido'}")
+    logger.warning(f"Denied dashboard access for IP {client_ip or 'unknown'}")
     return False
 
 
 @web_bp.route("/", methods=["GET"])
 def index():
     if not _frontend_access_allowed():
-        return "Acesso negado.", 403
+        return "Access denied.", 403
     return render_template("index.html")
 
 

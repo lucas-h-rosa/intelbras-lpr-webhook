@@ -7,7 +7,7 @@
   <a href="https://www.linkedin.com/in/lucas-hochmann-rosa">
     <img src="https://img.shields.io/badge/LinkedIn-Lucas_Hochmann_Rosa-0A66C2?style=for-the-badge&logo=linkedin">
   </a>
-  <a href="docs/LPR.md">
+  <a href="docs/intelbras-lpr-push-webhook.md">
     <img src="https://img.shields.io/badge/Docs-LPR-0369a1?style=for-the-badge&logo=readthedocs">
   </a>
   <a href="#-tech-stack">
@@ -23,7 +23,7 @@
 
 <p align="center"><a href="README.md">🇧🇷 Português</a> · 🇺🇸 English</p>
 
-> I built this project to consolidate my hands-on experience with real-world webhook integrations: it receives LPR (license plate recognition) reads from an Intelbras camera, persists the data in PostgreSQL (with a local SQLite fallback) and exposes a web dashboard + REST API to follow the entries in real time.
+> I developed this project to consolidate my experience with webhook integrations: I receive LPR readings from an Intelbras camera, persist the data in PostgreSQL, and expose a web dashboard and REST API to monitor entries in real time.
 
 ---
 
@@ -35,7 +35,7 @@ cd intelbras-lpr-webhook
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
-copy .env.example .env    # edit the environment variables
+copy .env.example .env    # edit the environment variables (PostgreSQL is required)
 python main.py
 ```
 
@@ -45,20 +45,20 @@ Details for each step below.
 
 ## 📌 Overview
 
-**intelbras-lpr-webhook** receives `POST` events pushed by an Intelbras LPR camera, validates and deduplicates the reads, stores the metadata and the capture image, and exposes everything through a REST API and a responsive web dashboard (light/dark theme).
+**intelbras-lpr-webhook** receives `POST` events pushed by an Intelbras LPR camera, validates and deduplicates the reads, stores the metadata and the capture image in PostgreSQL, and exposes everything through a REST API and a responsive web dashboard (light/dark theme).
 
 ---
 
 ## ✨ Key Features
 
-- Receives the LPR webhook (`/NotificationInfo/TollgateInfo` and Intelbras compatibility routes).
-- Persists to PostgreSQL via SQLAlchemy, with automatic fallback to a local SQLite database when PostgreSQL is unavailable.
-- Automatically migrates locally-stored records to PostgreSQL as soon as it becomes reachable again.
+- Receives the LPR webhook — accepts both route prefixes named in the camera's official documentation (`/NotificationInfo/...` and `/Notification/...`), avoiding `404`s regardless of firmware.
+- Persists to PostgreSQL via SQLAlchemy.
 - Deduplicates repeated reads of the same plate within a 30-second window.
 - Stores capture images on disk, with automatic cleanup of the oldest ones.
 - REST API to query the entry history (`/api/records`) with plate and date-range filters.
 - Web dashboard with filters, a live table, image preview and an unread-entries indicator.
 - IP-based access control for the dashboard.
+- Organized terminal output via [Rich](https://github.com/Textualize/rich): banner, configuration summary and ready-to-use URLs at boot; structured JSON Lines logging to disk.
 
 ---
 
@@ -68,6 +68,7 @@ Details for each step below.
 - [Module Map](#-module-map)
 - [Tech Stack](#-tech-stack)
 - [How the Webhook Works](#-how-the-webhook-works)
+- [Logging and Terminal](#-logging-and-terminal)
 - [Project Ground Rules](#-project-ground-rules)
 - [Requirements](#-requirements)
 - [Installation](#-installation)
@@ -91,40 +92,41 @@ intelbras-lpr-webhook/
 ├── requirements.txt
 ├── .env.example
 ├── docs/
-│   └── LPR.md                      # Technical reference for the camera payloads
+│   └── intelbras-lpr-push-webhook.md  # Technical reference for the camera payloads
 ├── scripts/
 │   └── send_test_plate.py          # Webhook simulator for local testing
 └── src/
     └── lpr_webhook/
         ├── app.py                  # Application factory (Flask + CORS + blueprints)
         ├── config.py               # Reads and validates environment variables
-        ├── logging_setup.py        # Central logging configuration
-        ├── database.py             # PostgreSQL/SQLite engine, fallback and migration
-        ├── models.py                # ORM model (PlateReading)
-        ├── repository.py            # Read queries over the history
-        ├── network.py                # Local IP, client IP and allowlist
-        ├── sync.py                    # SQLite -> PostgreSQL sync thread
+        ├── logging_setup.py        # Colored console (Rich) + JSON Lines file log
+        ├── terminal.py              # Banner, configuration summary and URLs (Rich)
+        ├── database.py              # PostgreSQL engine (no local fallback)
+        ├── models.py                 # ORM model (PlateReading)
+        ├── repository.py             # Read queries over the history
+        ├── network.py                 # Local IP, client IP and allowlist
         ├── services/
-        │   ├── plate_capture.py       # Validates, deduplicates and persists a read
-        │   └── image_cleanup.py       # Cleans up old capture images
+        │   ├── plate_capture.py        # Validates, deduplicates and persists a read
+        │   └── image_cleanup.py        # Cleans up old capture images
         ├── routes/
-        │   ├── camera.py               # Endpoints called by the camera (webhook)
-        │   ├── api.py                   # Read REST API (/api/records)
-        │   └── web.py                    # Dashboard and favicon
+        │   ├── camera.py                # Endpoints called by the camera (webhook)
+        │   ├── api.py                    # Read REST API (/api/records)
+        │   └── web.py                     # Dashboard and favicon
         ├── templates/
-        │   └── index.html                # Web dashboard
+        │   └── index.html                 # Web dashboard
         └── static/
-            ├── camera.png                 # Dashboard favicon
-            └── captures/                   # Saved capture images (runtime)
+            ├── camera.png                  # Dashboard favicon
+            └── captures/                    # Saved capture images (runtime)
 ```
 
 ### Organization
 
-- **main.py**: service bootstrap — loads the environment, initializes the database, starts the sync thread and the Waitress server.
+- **main.py**: service bootstrap — loads the environment, connects to PostgreSQL and starts the Waitress server.
 - **src/lpr_webhook/app.py**: application factory, builds the Flask app with CORS and registers the blueprints.
 - **src/lpr_webhook/routes/**: HTTP layer, split by responsibility (camera, API, web).
 - **src/lpr_webhook/services/**: business logic (read capture, image cleanup).
 - **src/lpr_webhook/database.py** + **models.py** + **repository.py**: persistence layer.
+- **src/lpr_webhook/logging_setup.py** + **terminal.py**: observability — structured logs and terminal output.
 
 ---
 
@@ -134,7 +136,9 @@ intelbras-lpr-webhook/
 
 **Web:** Flask, Flask-CORS, Waitress (production WSGI server)
 
-**Persistence:** SQLAlchemy + psycopg2-binary (PostgreSQL), SQLite as a local fallback
+**Persistence:** SQLAlchemy + psycopg2-binary (PostgreSQL)
+
+**Observability:** [Rich](https://github.com/Textualize/rich) (colored console and readable tracebacks) + structured JSON Lines logging
 
 **Configuration:** python-dotenv
 
@@ -146,16 +150,28 @@ intelbras-lpr-webhook/
 
 The Intelbras camera uses the **Push** function: as soon as it detects a read, it sends a `POST` with the JSON payload to the endpoint configured on the device — the application stays passive, only receiving and answering `HTTP 200`.
 
-1. `POST /NotificationInfo/TollgateInfo` — main event, carrying the plate, vehicle and (optionally) a base64 snapshot.
-2. `POST /NotificationInfo/KeepAlive` and `POST /NotificationInfo/DeviceInfo` — compatibility endpoints the camera also calls.
+The official documentation is inconsistent about the route prefix: the code examples use `/NotificationInfo/...`, while the glossary tables list `/Notification/...` (without the "Info" suffix). This project registers **both prefixes** for all three endpoints, so it doesn't matter which form the camera's firmware actually uses:
 
-See [`docs/LPR.md`](docs/LPR.md) for the full payload reference, including HTTP Digest authentication and the alternative Subscribe mode.
+1. `POST /NotificationInfo/TollgateInfo` (and `/Notification/TollgateInfo`) — main event, carrying the plate, vehicle and (optionally) a base64 snapshot.
+2. `POST /NotificationInfo/KeepAlive` (and `/Notification/KeepAlive`) — the device's periodic heartbeat.
+3. `POST /NotificationInfo/DeviceInfo` (and `/Notification/DeviceInfo`) — device metadata.
+
+Responses follow the camera's official contract (a flat object with `Result`/`DeviceID`/`PlateNumber` for `TollgateInfo`, an empty body for `KeepAlive`). See [`docs/intelbras-lpr-push-webhook.md`](docs/intelbras-lpr-push-webhook.md) for the full payload reference, including HTTP Digest authentication and the alternative Subscribe mode.
+
+---
+
+## 🖥️ Logging and Terminal
+
+- **Console:** [`RichHandler`](https://rich.readthedocs.io/en/stable/logging.html) colors output by level (`INFO`/`WARNING`/`ERROR`) and renders readable tracebacks; server boot prints a banner, a summary of the loaded configuration and a table with the ready-to-use URLs.
+- **File:** every event is written as a JSON line to `logs/app.jsonl` (auto-rotated at 5 MB, up to 5 files), easy to `grep`, parse, or ship to an observability tool.
+- Log messages are in **English**, matching the project's identifier convention; the dashboard UI stays in Portuguese for the operator.
 
 ---
 
 ## 📐 Project Ground Rules
 
 - Identifiers, functions and file structure stay in English.
+- Log messages and API error responses stay in English.
 - Code comments stay in Portuguese, reserved for non-obvious decisions — the "why", not the "what".
 - All interaction with the camera is isolated in `src/lpr_webhook/routes/camera.py` and `src/lpr_webhook/services/plate_capture.py`.
 - No credentials are committed: `.env` stays out of the repository, only `.env.example` is versioned.
@@ -165,9 +181,9 @@ See [`docs/LPR.md`](docs/LPR.md) for the full payload reference, including HTTP 
 ## ⚙️ Requirements
 
 - Python >= 3.10
-- A reachable PostgreSQL instance (recommended in production)
+- A reachable PostgreSQL instance — **required**, there is no local fallback
 
-> Without PostgreSQL configured, the system automatically starts on local SQLite and migrates the records as soon as PostgreSQL becomes reachable.
+> Without PostgreSQL configured or reachable, the server does not start: `main.py` fails fast with a clear message instead of continuing in a degraded state.
 
 ---
 
@@ -199,17 +215,15 @@ WEBHOOK_PORT=8000
 WEBHOOK_HOST=127.0.0.1
 
 FRONTEND_ALLOWED_IPS=127.0.0.1,::1
-DB_SYNC_INTERVAL_SECONDS=30
 ```
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | - | Full PostgreSQL URL; takes priority over the `POSTGRES_*` variables when set |
-| `POSTGRES_HOST` / `POSTGRES_PORT` / `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | - | PostgreSQL credentials |
+| `POSTGRES_HOST` / `POSTGRES_PORT` / `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | - | PostgreSQL credentials. **Required** (either through these or through `DATABASE_URL`) |
 | `WEBHOOK_PORT` | - | HTTP port the server listens on. **Required** |
 | `WEBHOOK_HOST` | `127.0.0.1` | Informational host used in the logs |
 | `FRONTEND_ALLOWED_IPS` | empty | IPs/networks allowed to reach the dashboard, comma-separated. Empty allows everyone |
-| `DB_SYNC_INTERVAL_SECONDS` | `30` | Interval between attempts to promote the active database to PostgreSQL |
 
 Important: never publish a `.env` file with real credentials — it's already covered by `.gitignore`.
 
@@ -223,7 +237,7 @@ python main.py
 
 - Dashboard: `http://localhost:WEBHOOK_PORT/`
 - API: `http://localhost:WEBHOOK_PORT/api/records`
-- Webhook: `http://localhost:WEBHOOK_PORT/NotificationInfo/TollgateInfo`
+- Webhook: `http://localhost:WEBHOOK_PORT/NotificationInfo/TollgateInfo` (and the camera's other routes)
 
 ---
 
@@ -232,15 +246,15 @@ python main.py
 | Method | Route | Description |
 | ------ | ----- | ----------- |
 | GET | `/` | Web monitoring dashboard |
-| POST | `/NotificationInfo/TollgateInfo` | Main endpoint for camera events |
-| POST | `/NotificationInfo/KeepAlive` | Camera keep-alive |
-| POST | `/NotificationInfo/DeviceInfo` | Device information |
+| POST | `/NotificationInfo/TollgateInfo`, `/Notification/TollgateInfo` | Main endpoint for camera events |
+| POST | `/NotificationInfo/KeepAlive`, `/Notification/KeepAlive` | Camera keep-alive |
+| POST | `/NotificationInfo/DeviceInfo`, `/Notification/DeviceInfo` | Device information |
 | GET | `/api/records` | Lists reads, filterable by `plate`, `start_date` and `end_date` |
 
-Required response for the camera webhook:
+Response to `TollgateInfo` (camera's official contract):
 
 ```json
-{"Response":{"Status":0,"Message":"Success"}}
+{"Result": true, "DeviceID": "1c11c9c4-8dbc-4391-0dd7-56764ba18dbc", "PlateNumber": "ABC1234"}
 ```
 
 ---
@@ -259,7 +273,7 @@ python scripts/send_test_plate.py
 
 - `FRONTEND_ALLOWED_IPS` restricts dashboard access by IP/network; leave it empty only for local testing.
 - No credential is hardcoded — everything comes from `.env`, which is never committed.
-- The SQLite fallback guarantees no read is lost even while PostgreSQL is down.
+- The server fails fast (won't start) if PostgreSQL isn't configured/reachable, instead of running in an inconsistent state.
 
 ---
 
@@ -267,18 +281,18 @@ python scripts/send_test_plate.py
 
 | Symptom | Likely cause |
 | --- | --- |
-| `WEBHOOK_PORT não definido no .env` | Set the port in `.env` before starting |
-| Dashboard returns `Acesso negado` | Your IP isn't listed in `FRONTEND_ALLOWED_IPS` |
-| Reads don't show up on the dashboard | Check that the camera is configured to push to `/NotificationInfo/TollgateInfo` on the right port |
-| The active database stays on SQLite | Check `POSTGRES_*`/`DATABASE_URL` in `.env` and whether PostgreSQL is reachable; the automatic promotion retries every `DB_SYNC_INTERVAL_SECONDS` |
+| `WEBHOOK_PORT is not set in .env` | Set the port in `.env` before starting |
+| Server fails to start with a PostgreSQL error | Check `POSTGRES_*`/`DATABASE_URL` in `.env` and whether PostgreSQL is reachable |
+| Dashboard returns `Access denied` | Your IP isn't listed in `FRONTEND_ALLOWED_IPS` |
+| Reads don't show up on the dashboard | Check that the camera is configured to push to `/NotificationInfo/TollgateInfo` (or `/Notification/TollgateInfo`) on the right port |
 
-Error logs are written to `logs/erros.log`.
+Full logs are written to `logs/app.jsonl` (JSON Lines, one event per line).
 
 ---
 
 ## ⚠️ Disclaimer
 
-Personal project built to consolidate hands-on experience with webhook integrations and data persistence in a real environment. Adjust the endpoints and payload to match your exact Intelbras camera model — check the manufacturer's technical manual alongside [`docs/LPR.md`](docs/LPR.md).
+Personal project built to consolidate hands-on experience with webhook integrations and data persistence in a real environment. Adjust the endpoints and payload to match your exact Intelbras camera model — check the manufacturer's technical manual alongside [`docs/intelbras-lpr-push-webhook.md`](docs/intelbras-lpr-push-webhook.md).
 
 ---
 

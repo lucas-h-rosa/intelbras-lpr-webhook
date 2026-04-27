@@ -43,7 +43,7 @@ def save_plate_reading(session, payload, captures_dir):
     Retorna o registro criado ou None se a leitura foi ignorada (inválida/duplicada)."""
     try:
         if not payload or not isinstance(payload, dict):
-            logger.error("Dados inválidos recebidos")
+            logger.error("Received invalid or empty payload")
             return None
 
         picture = payload.get("Picture", {})
@@ -56,7 +56,7 @@ def save_plate_reading(session, payload, captures_dir):
         vehicle_color = vehicle_info.get("VehicleColor", "N/A")
 
         if not plate or not isinstance(plate, str) or len(plate.strip()) < 3:
-            logger.warning(f"Placa inválida ou ausente: {plate}")
+            logger.warning(f"Invalid or missing plate number: {plate}")
             return None
 
         plate = plate.strip().upper()
@@ -76,6 +76,7 @@ def save_plate_reading(session, payload, captures_dir):
             .first()
         )
         if existing:
+            logger.info(f"Duplicate read ignored: plate={plate}")
             return None
 
         record = PlateReading(
@@ -99,14 +100,14 @@ def save_plate_reading(session, payload, captures_dir):
                     record.image_path = _save_capture_image(captures_dir, record, plate, timestamp, image_bytes)
                     session.commit()
                 else:
-                    logger.warning(f"Imagem muito pequena ({len(image_bytes)} bytes), ignorando")
+                    logger.warning(f"Capture image too small ({len(image_bytes)} bytes), ignoring")
             except Exception as exc:
-                logger.error(f"Erro ao processar imagem: {exc}")
+                logger.error(f"Error processing capture image: {exc}")
 
-        logger.info(f"Leitura salva: placa={plate}, cor={vehicle_color}")
+        logger.info(f"Plate reading saved: plate={plate}, vehicle_color={vehicle_color}")
         return record
 
     except Exception as exc:
-        logger.error(f"Erro ao salvar leitura de placa: {exc}", exc_info=True)
+        logger.error(f"Error saving plate reading: {exc}", exc_info=True)
         session.rollback()
         return None

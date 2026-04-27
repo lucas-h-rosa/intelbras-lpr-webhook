@@ -14,24 +14,23 @@ class AppConfig:
     webhook_port: int
     webhook_host: str
     frontend_allowed_ips: List[str] = field(default_factory=list)
-    db_sync_interval_seconds: int = 30
 
 
 def _read_port(key, mandatory=False):
     value = os.getenv(key, "").strip()
     if not value:
         if mandatory:
-            logger.error(f"{key} não definido no .env")
+            logger.error(f"{key} is not set in .env")
         return None
 
     try:
         port = int(value)
     except ValueError:
-        logger.error(f"Porta inválida em {key}='{value}'")
+        logger.error(f"Invalid port in {key}='{value}'")
         return None
 
     if port < 1 or port > 65535:
-        logger.error(f"Porta inválida em {key}='{value}'")
+        logger.error(f"Invalid port in {key}='{value}'")
         return None
 
     return port
@@ -48,17 +47,8 @@ def _parse_allowed_ips(raw):
                 ipaddress.ip_address(item)
             valid.append(item)
         except ValueError:
-            logger.warning(f"FRONTEND_ALLOWED_IPS inválido ignorado: {item}")
+            logger.warning(f"Ignoring invalid entry in FRONTEND_ALLOWED_IPS: {item}")
     return valid
-
-
-def _read_sync_interval():
-    raw = os.getenv("DB_SYNC_INTERVAL_SECONDS", "30").strip()
-    try:
-        interval = int(raw)
-    except ValueError:
-        interval = 30
-    return max(10, interval)
 
 
 def load_config() -> Optional[AppConfig]:
@@ -69,11 +59,9 @@ def load_config() -> Optional[AppConfig]:
 
     webhook_host = os.getenv("WEBHOOK_HOST", "127.0.0.1").strip() or "127.0.0.1"
     frontend_allowed_ips = _parse_allowed_ips(os.getenv("FRONTEND_ALLOWED_IPS", ""))
-    db_sync_interval_seconds = _read_sync_interval()
 
     return AppConfig(
         webhook_port=webhook_port,
         webhook_host=webhook_host,
         frontend_allowed_ips=frontend_allowed_ips,
-        db_sync_interval_seconds=db_sync_interval_seconds,
     )

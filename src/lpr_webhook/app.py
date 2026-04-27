@@ -28,7 +28,7 @@ def create_app(config):
     @app.errorhandler(404)
     def not_found(_error):
         if request.path.startswith("/api/"):
-            return jsonify({"erro": "Rota não encontrada"}), 404
-        return "<h1>404 - Página não encontrada</h1>", 404
+            return jsonify({"error": "Route not found"}), 404
+        return "<h1>404 - Page not found</h1>", 404
 
     return app
