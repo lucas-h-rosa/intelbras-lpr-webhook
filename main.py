@@ -1,4 +1,11 @@
-"""Ponto de entrada do serviço: carrega o ambiente, inicializa o banco e sobe o servidor."""
+"""Ponto de entrada do serviço.
+
+Este arquivo fica na raiz do projeto (fora do pacote `src/lpr_webhook/`) de
+propósito: é só o "botão de ligar" — resolve o path, carrega o `.env`,
+conecta no banco e sobe o servidor Waitress, nessa ordem. Toda a lógica de
+negócio (rotas, modelos, serviços) vive no pacote; este módulo apenas orquestra
+a sequência de boot e decide o que fazer quando algo obrigatório falha.
+"""
 
 import os
 import sys
@@ -22,15 +29,25 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 def main():
+    """Executa a sequência de boot do servidor, na ordem em que cada etapa
+    depende da anterior: instala o traceback bonito do Rich primeiro (para
+    que até um erro de configuração já apareça formatado), carrega variáveis
+    de ambiente, configura logging, valida a config obrigatória, conecta no
+    banco e só então sobe o Flask/Waitress. Qualquer falha em uma etapa
+    obrigatória termina o processo com `sys.exit(1)` em vez de deixar o
+    serviço rodando pela metade."""
     install_rich_traceback(show_locals=False)
     print_banner()
 
+    # BASE_DIR é a raiz do projeto (onde este arquivo está), não o pacote em
+    # src/ — é daqui que .env, logs/ e o servidor Waitress são resolvidos.
     load_dotenv(os.path.join(BASE_DIR, ".env"))
     logger = configure_logging(os.path.join(BASE_DIR, "logs"))
 
     logger.info("Loading configuration...")
     config = load_config()
     if config is None:
+        # load_config() já logou o motivo específico (ex.: porta ausente/inválida).
         logger.error("WEBHOOK_PORT is required to start the server.")
         sys.exit(1)
 
@@ -43,6 +60,8 @@ def main():
 
     logger.info("Connecting to PostgreSQL...")
     try:
+        # Sem fallback: se o PostgreSQL não estiver acessível, o processo
+        # encerra aqui em vez de subir servindo um dashboard sem dados.
         database.initialize_database()
         database.create_tables()
     except Exception as exc:
@@ -52,12 +71,18 @@ def main():
     logger.info("Building Flask application...")
     app = create_app(config)
 
+    # Limpeza de imagens antigas roda uma vez no boot, não em loop: é um
+    # projeto de baixo volume, não precisa de uma thread dedicada para isso.
     cleanup_old_images(os.path.join(app.static_folder, "captures"))
 
     local_ip = get_local_ip()
     print_ready(local_ip, config.webhook_port)
     logger.info("Server starting")
 
+    # Waitress não tem autoscaling de threads: o número de workers é fixo por
+    # processo. Usamos 4 threads por núcleo (mínimo 8) como heurística
+    # razoável para uma API que passa a maior parte do tempo esperando I/O
+    # (banco de dados), não fazendo cálculo pesado de CPU.
     cpu_count = os.cpu_count() or 4
     waitress_threads = max(8, cpu_count * 4)
 

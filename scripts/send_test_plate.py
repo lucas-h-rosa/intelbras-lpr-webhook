@@ -1,6 +1,9 @@
 """Script auxiliar de desenvolvimento: simula o webhook da câmera Intelbras
 enviando placas fictícias para o servidor local, útil para testar o dashboard
-sem depender do hardware."""
+sem depender do hardware. Não faz parte do pacote `src/lpr_webhook/` de
+propósito — é uma ferramenta de linha de comando independente, não algo que
+o servidor importa ou executa; roda separadamente, com o servidor já de pé
+em outro terminal (`python main.py`)."""
 
 import os
 from datetime import datetime
@@ -8,11 +11,16 @@ from datetime import datetime
 import requests
 from dotenv import load_dotenv
 
+# Fica em scripts/, então sobe dois níveis (scripts/ -> raiz do projeto)
+# para achar o .env — diferente de main.py, que já está na raiz.
 _PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 load_dotenv(os.path.join(_PROJECT_ROOT, ".env"))
 
 
 def _get_webhook_port():
+    """Lê e valida WEBHOOK_PORT do mesmo `.env` que o servidor usa, para que
+    o script sempre mire a porta certa sem precisar de um argumento de linha
+    de comando."""
     value = os.getenv("WEBHOOK_PORT", "").strip()
     if not value:
         raise ValueError("WEBHOOK_PORT is not set in .env")
@@ -34,6 +42,11 @@ def _get_webhook_host():
 
 
 def send_fake_plate(plate_number, vehicle_color="Black", plate_color="White"):
+    """Monta um payload no formato exato do `TollgateInfo` real (mesmos
+    campos que a câmera manda) e faz um POST para o webhook local. Serve
+    tanto para popular o dashboard com dados de teste quanto para validar
+    manualmente que `save_plate_reading` está processando o payload como
+    esperado, sem precisar da câmera física."""
     try:
         port = _get_webhook_port()
     except ValueError as error:
