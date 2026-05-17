@@ -1,4 +1,10 @@
-"""Leitura e validação das variáveis de ambiente do projeto."""
+"""Leitura e validação das variáveis de ambiente do projeto.
+
+Este é o único módulo que chama `os.getenv()` para configuração da aplicação
+(a exceção são as credenciais do PostgreSQL, lidas por `database.py`, que
+tratamos separadamente por serem sensíveis e específicas da camada de dados).
+Centralizar a leitura aqui significa que o resto do código nunca lida com
+strings de ambiente cruas — só recebe um `AppConfig` já validado."""
 
 import ipaddress
 import logging
@@ -11,12 +17,19 @@ logger = logging.getLogger("LPR_WEBHOOK.config")
 
 @dataclass
 class AppConfig:
+    """Configuração resolvida da aplicação, pronta para uso. Nenhum campo
+    aqui é uma string bruta de `.env`: portas já são `int`, IPs já foram
+    validados. Ver `load_config()` para a validação de cada campo."""
+
     webhook_port: int
     webhook_host: str
     frontend_allowed_ips: List[str] = field(default_factory=list)
 
 
 def _read_port(key, mandatory=False):
+    """Lê uma variável de ambiente e valida que é um número de porta válido
+    (1-65535). Retorna None em qualquer caso de erro — quem chama decide se
+    isso é fatal (`mandatory=True`) ou apenas ausente."""
     value = os.getenv(key, "").strip()
     if not value:
         if mandatory:
@@ -37,6 +50,10 @@ def _read_port(key, mandatory=False):
 
 
 def _parse_allowed_ips(raw):
+    """Converte a string `FRONTEND_ALLOWED_IPS` (IPs/redes separados por
+    vírgula) numa lista validada. Entradas inválidas são descartadas com um
+    aviso em vez de derrubar a inicialização — um IP digitado errado não
+    deveria impedir o servidor de subir, só reduzir a allowlist efetiva."""
     candidates = [item.strip() for item in raw.split(",") if item.strip()]
     valid = []
     for item in candidates:
@@ -52,7 +69,11 @@ def _parse_allowed_ips(raw):
 
 
 def load_config() -> Optional[AppConfig]:
-    """Monta a configuração da aplicação a partir do ambiente. Retorna None se algo obrigatório faltar."""
+    """Monta a configuração da aplicação a partir do ambiente (`os.environ`,
+    já populado pelo `load_dotenv()` que `main.py` chama antes desta função).
+    Retorna `None` se `WEBHOOK_PORT` — a única variável realmente obrigatória
+    — estiver ausente ou inválida; `main.py` trata esse `None` como motivo
+    para encerrar o processo em vez de subir com uma config incompleta."""
     webhook_port = _read_port("WEBHOOK_PORT", mandatory=True)
     if webhook_port is None:
         return None

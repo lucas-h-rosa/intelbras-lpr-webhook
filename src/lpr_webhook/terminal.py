@@ -6,8 +6,14 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
+# Console único e compartilhado: reaproveitar a mesma instância evita que o
+# Rich detecte a largura do terminal repetidamente e mantém a formatação
+# consistente entre as três chamadas de print_* abaixo.
 console = Console()
 
+# Lista replicada das rotas registradas em routes/camera.py (não importamos
+# de lá para não acoplar apresentação de terminal à camada HTTP). Se um novo
+# prefixo/endpoint de câmera for adicionado nas rotas, atualize aqui também.
 CAMERA_ROUTES = [
     "/NotificationInfo/TollgateInfo",
     "/NotificationInfo/KeepAlive",
@@ -19,6 +25,9 @@ CAMERA_ROUTES = [
 
 
 def print_banner():
+    """Imprime o painel de abertura do servidor. É a primeira coisa que
+    aparece no terminal, antes até do logging estar configurado — por isso
+    não usa o logger, só o Console do Rich diretamente."""
     console.print(
         Panel.fit(
             "[bold cyan]INTELBRAS LPR WEBHOOK[/bold cyan]\n"
@@ -29,6 +38,10 @@ def print_banner():
 
 
 def print_startup_summary(config):
+    """Imprime uma tabela com a configuração efetivamente carregada
+    (porta, host informativo, allowlist do dashboard). Serve para o operador
+    conferir de relance, ao ligar o servidor, se o `.env` foi lido como
+    esperado — sem precisar abrir o arquivo de log."""
     table = Table(title="Startup Configuration", show_header=False, box=None, padding=(0, 2))
     table.add_column(style="bold")
     table.add_column()
@@ -46,6 +59,10 @@ def print_startup_summary(config):
 
 
 def print_ready(local_ip, port):
+    """Imprime a tabela final de boot com as URLs prontas para uso: o
+    dashboard, a API e cada uma das rotas de webhook que a câmera pode
+    chamar. `local_ip` pode ser `None` (rede indisponível), caso em que
+    caímos para `localhost` como um valor sempre válido para copiar/colar."""
     host = local_ip or "localhost"
 
     table = Table(title="Server Ready", show_header=True, header_style="bold green")

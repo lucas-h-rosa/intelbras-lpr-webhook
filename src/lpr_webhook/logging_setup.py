@@ -28,6 +28,11 @@ def _fix_mojibake(text):
 
 
 class _MojibakeFilter(logging.Filter):
+    """Filtro de logging que passa toda mensagem por `_fix_mojibake` antes
+    dela chegar em qualquer handler. Um `Filter` (em vez de fazer isso em
+    cada `logger.info(...)` chamado pelo projeto) garante que a correção
+    acontece uma única vez, num só lugar, para qualquer mensagem logada."""
+
     def filter(self, record):
         if isinstance(record.msg, str):
             record.msg = _fix_mojibake(record.msg)
@@ -35,7 +40,12 @@ class _MojibakeFilter(logging.Filter):
 
 
 class _JsonFormatter(logging.Formatter):
-    """Formata cada registro de log como uma linha JSON independente."""
+    """Formata cada registro de log como uma linha JSON independente
+    (formato "JSON Lines"): cada `logger.info/warning/error(...)` chamado em
+    qualquer lugar do projeto vira exatamente uma linha no arquivo, sem
+    misturar múltiplas mensagens no mesmo objeto JSON. Isso é o que permite
+    `grep`/parsear o arquivo linha por linha sem precisar de um parser de
+    JSON multi-linha."""
 
     def format(self, record):
         payload = {
@@ -53,7 +63,16 @@ class _JsonFormatter(logging.Formatter):
 
 
 def configure_logging(logs_dir):
-    """Configura (uma única vez) o logger raiz do projeto e retorna a instância."""
+    """Configura o logger raiz do projeto (`LPR_WEBHOOK`) com dois handlers —
+    console via Rich e arquivo JSON Lines — e retorna a instância pronta para
+    uso. Todo módulo do projeto usa `logging.getLogger("LPR_WEBHOOK.<algo>")`,
+    e por padrão do `logging` esses loggers filhos propagam para este logger
+    raiz, herdando os mesmos handlers automaticamente.
+
+    A checagem `if logger.handlers` no início torna a função idempotente:
+    como o Flask em modo debug pode reimportar módulos, e os testes também
+    chamam isso, sem essa guarda cada handler seria duplicado a cada chamada
+    e cada log apareceria repetido N vezes."""
     logger = logging.getLogger(LOGGER_NAME)
 
     if logger.handlers:
