@@ -40,7 +40,7 @@ def _handle_camera_webhook(payload, source):
     Push), então preferimos aceitar e descartar internamente a entrar num
     loop de reenvio."""
     if not payload:
-        logger.warning(f"Received {source} webhook with no valid JSON payload")
+        logger.warning(f"Webhook {source} recebido sem payload JSON válido")
         return jsonify({"Result": False, "Message": "Missing JSON payload"}), 200
 
     device_id, plate_number = _extract_ack_fields(payload)
@@ -74,7 +74,7 @@ def tollgate_info():
         payload = request.get_json(silent=True)
         return _handle_camera_webhook(payload, source="TollgateInfo")
     except Exception as exc:
-        logger.error(f"Error handling TollgateInfo: {exc}", exc_info=True)
+        logger.error(f"Erro ao processar TollgateInfo: {exc}", exc_info=True)
         return jsonify({"Result": False, "Message": "Internal error"}), 200
 
 
@@ -98,10 +98,10 @@ def device_info():
     já que o projeto não precisa rastrear o histórico de dispositivos."""
     try:
         payload = request.get_json(silent=True) or {}
-        device_name = payload.get("DeviceName", "unknown")
-        device_id = payload.get("DeviceID", "unknown")
-        logger.info(f"Received DeviceInfo: {device_name} (ID: {device_id})")
+        device_name = payload.get("DeviceName", "desconhecido")
+        device_id = payload.get("DeviceID", "desconhecido")
+        logger.info(f"DeviceInfo recebido: {device_name} (ID: {device_id})")
     except Exception as exc:
-        logger.error(f"Error handling DeviceInfo: {exc}", exc_info=True)
+        logger.error(f"Erro ao processar DeviceInfo: {exc}", exc_info=True)
 
     return jsonify({"Result": True, "Message": "Success"}), 200

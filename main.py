@@ -44,31 +44,31 @@ def main():
     load_dotenv(os.path.join(BASE_DIR, ".env"))
     logger = configure_logging(os.path.join(BASE_DIR, "logs"))
 
-    logger.info("Loading configuration...")
+    logger.info("Carregando configuração...")
     config = load_config()
     if config is None:
         # load_config() já logou o motivo específico (ex.: porta ausente/inválida).
-        logger.error("WEBHOOK_PORT is required to start the server.")
+        logger.error("WEBHOOK_PORT é obrigatório para iniciar o servidor.")
         sys.exit(1)
 
     if config.frontend_allowed_ips:
-        logger.info(f"Dashboard restricted to {len(config.frontend_allowed_ips)} IP(s)/network(s)")
+        logger.info(f"Dashboard restrito a {len(config.frontend_allowed_ips)} IP(s)/rede(s)")
     else:
-        logger.warning("Dashboard is open to all IPs (FRONTEND_ALLOWED_IPS not set)")
+        logger.warning("Dashboard liberado para todos os IPs (FRONTEND_ALLOWED_IPS não definido)")
 
     print_startup_summary(config)
 
-    logger.info("Connecting to PostgreSQL...")
+    logger.info("Conectando ao PostgreSQL...")
     try:
         # Sem fallback: se o PostgreSQL não estiver acessível, o processo
         # encerra aqui em vez de subir servindo um dashboard sem dados.
         database.initialize_database()
         database.create_tables()
     except Exception as exc:
-        logger.error(f"Failed to initialize the database: {exc}", exc_info=True)
+        logger.error(f"Falha ao inicializar o banco de dados: {exc}", exc_info=True)
         sys.exit(1)
 
-    logger.info("Building Flask application...")
+    logger.info("Preparando aplicação web...")
     app = create_app(config)
 
     # Limpeza de imagens antigas roda uma vez no boot, não em loop: é um
@@ -77,7 +77,7 @@ def main():
 
     local_ip = get_local_ip()
     print_ready(local_ip, config.webhook_port)
-    logger.info("Server starting")
+    logger.info("Iniciando servidor...")
 
     # Waitress não tem autoscaling de threads: o número de workers é fixo por
     # processo. Usamos 4 threads por núcleo (mínimo 8) como heurística
@@ -97,10 +97,10 @@ def main():
             channel_timeout=120,
         )
     except KeyboardInterrupt:
-        logger.info("Shutting down server...")
+        logger.info("Encerrando servidor...")
         sys.exit(0)
     except Exception as exc:
-        logger.error(f"Fatal server error: {exc}", exc_info=True)
+        logger.error(f"Erro fatal no servidor: {exc}", exc_info=True)
         sys.exit(1)
 
 

@@ -53,5 +53,5 @@ def list_records():
             session.close()
 
     except Exception as exc:
-        logger.error(f"Error fetching records: {exc}", exc_info=True)
+        logger.error(f"Erro ao buscar registros: {exc}", exc_info=True)
         return jsonify({"error": "Failed to fetch records", "message": str(exc)}), 500
