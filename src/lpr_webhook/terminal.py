@@ -31,7 +31,7 @@ def print_banner():
     console.print(
         Panel.fit(
             "[bold cyan]INTELBRAS LPR WEBHOOK[/bold cyan]\n"
-            "[dim]Receives plate reads, serves the dashboard and the REST API[/dim]",
+            "[dim]Recebe leituras de placa, serve o dashboard e a API REST[/dim]",
             border_style="cyan",
         )
     )
@@ -42,18 +42,18 @@ def print_startup_summary(config):
     (porta, host informativo, allowlist do dashboard). Serve para o operador
     conferir de relance, ao ligar o servidor, se o `.env` foi lido como
     esperado — sem precisar abrir o arquivo de log."""
-    table = Table(title="Startup Configuration", show_header=False, box=None, padding=(0, 2))
+    table = Table(title="Configuração Inicial", show_header=False, box=None, padding=(0, 2))
     table.add_column(style="bold")
     table.add_column()
 
-    table.add_row("Webhook port", str(config.webhook_port))
-    table.add_row("Webhook host (informational)", config.webhook_host)
+    table.add_row("Porta do webhook", str(config.webhook_port))
+    table.add_row("Host do webhook (informativo)", config.webhook_host)
 
     if config.frontend_allowed_ips:
         allowed = ", ".join(config.frontend_allowed_ips)
     else:
-        allowed = "all IPs (unrestricted)"
-    table.add_row("Dashboard access", allowed)
+        allowed = "todos os IPs (sem restrição)"
+    table.add_row("Acesso ao dashboard", allowed)
 
     console.print(table)
 
@@ -65,8 +65,8 @@ def print_ready(local_ip, port):
     caímos para `localhost` como um valor sempre válido para copiar/colar."""
     host = local_ip or "localhost"
 
-    table = Table(title="Server Ready", show_header=True, header_style="bold green")
-    table.add_column("Service")
+    table = Table(title="Servidor Pronto", show_header=True, header_style="bold green")
+    table.add_column("Serviço")
     table.add_column("URL")
 
     table.add_row("Dashboard", f"http://{host}:{port}/")

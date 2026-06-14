@@ -51,6 +51,6 @@ def create_app(config):
         # de humano no navegador, então devolve HTML.
         if request.path.startswith("/api/"):
             return jsonify({"error": "Route not found"}), 404
-        return "<h1>404 - Page not found</h1>", 404
+        return "<h1>404 - Página não encontrada</h1>", 404
 
     return app

@@ -68,7 +68,7 @@ def save_plate_reading(session, payload, captures_dir):
     """
     try:
         if not payload or not isinstance(payload, dict):
-            logger.error("Received invalid or empty payload")
+            logger.error("Payload inválido ou vazio recebido")
             return None
 
         picture = payload.get("Picture", {})
@@ -84,7 +84,7 @@ def save_plate_reading(session, payload, captures_dir):
         # (Mercosul ou antigo) — filtra ruído/leituras falhas da câmera
         # antes de gastar uma escrita no banco.
         if not plate or not isinstance(plate, str) or len(plate.strip()) < 3:
-            logger.warning(f"Invalid or missing plate number: {plate}")
+            logger.warning(f"Placa inválida ou ausente: {plate}")
             return None
 
         plate = plate.strip().upper()
@@ -114,7 +114,7 @@ def save_plate_reading(session, payload, captures_dir):
             .first()
         )
         if existing:
-            logger.info(f"Duplicate read ignored: plate={plate}")
+            logger.info(f"Leitura duplicada ignorada: placa={plate}")
             return None
 
         record = PlateReading(
@@ -145,16 +145,16 @@ def save_plate_reading(session, payload, captures_dir):
                     # Imagem suspeitosamente pequena costuma ser um payload
                     # truncado/corrompido, não uma foto real — descartamos em
                     # vez de salvar um arquivo inútil.
-                    logger.warning(f"Capture image too small ({len(image_bytes)} bytes), ignoring")
+                    logger.warning(f"Imagem muito pequena ({len(image_bytes)} bytes), ignorando")
             except Exception as exc:
                 # Falha ao decodificar/salvar a imagem não invalida a
                 # leitura: o registro no banco já existe e fica só sem foto.
-                logger.error(f"Error processing capture image: {exc}")
+                logger.error(f"Erro ao processar imagem de captura: {exc}")
 
-        logger.info(f"Plate reading saved: plate={plate}, vehicle_color={vehicle_color}")
+        logger.info(f"Leitura de placa salva: placa={plate}, cor_veiculo={vehicle_color}")
         return record
 
     except Exception as exc:
-        logger.error(f"Error saving plate reading: {exc}", exc_info=True)
+        logger.error(f"Erro ao salvar leitura de placa: {exc}", exc_info=True)
         session.rollback()
         return None

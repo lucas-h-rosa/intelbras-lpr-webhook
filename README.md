@@ -164,14 +164,14 @@ As respostas seguem o contrato oficial da câmera (objeto plano com `Result`/`De
 
 - **Console:** [`RichHandler`](https://rich.readthedocs.io/en/stable/logging.html) colore por nível (`INFO`/`WARNING`/`ERROR`) e formata tracebacks de forma legível; o boot do servidor imprime um banner, um resumo da configuração carregada e uma tabela com as URLs prontas para uso.
 - **Arquivo:** cada evento é gravado como uma linha JSON em `logs/app.jsonl` (rotação automática em 5 MB, até 5 arquivos), fácil de buscar (`grep`), parsear ou enviar para uma ferramenta de observabilidade.
-- Mensagens de log são em **inglês**, para manter o padrão de identificadores do projeto; a UI do dashboard continua em português para o operador.
+- O nível (`INFO`/`WARNING`/`ERROR`) e o nome do logger (`LPR_WEBHOOK.database`, por exemplo) seguem o padrão em inglês do próprio módulo `logging`; a mensagem em si — o texto explicando o que está acontecendo, tipo "Conectando ao PostgreSQL..." — fica em português, igual à UI do dashboard.
 
 ---
 
 ## 📐 Regras da construção do projeto
 
 - Identificadores, funções e estrutura de arquivos ficam em inglês.
-- Mensagens de log e respostas de erro da API ficam em inglês.
+- Mensagens de log ficam em português (nível e nome do logger seguem o inglês padrão do módulo `logging`); a resposta da câmera (`Result`/`DeviceID`/`PlateNumber`) segue o contrato oficial, em inglês, por ser um protocolo externo.
 - Comentários no código ficam em português, reservados para decisões não óbvias — o "porquê", não o "o quê".
 - Toda interação com a câmera fica isolada em `src/lpr_webhook/routes/camera.py` e `src/lpr_webhook/services/plate_capture.py`.
 - Nenhuma credencial é versionada: `.env` fica de fora do repositório, só `.env.example` é versionado.

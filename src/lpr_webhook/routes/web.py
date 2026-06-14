@@ -26,7 +26,7 @@ def _frontend_access_allowed():
     client_ip = get_client_ip(request)
     if is_ip_allowed(client_ip, config.frontend_allowed_ips):
         return True
-    logger.warning(f"Denied dashboard access for IP {client_ip or 'unknown'}")
+    logger.warning(f"Acesso negado ao dashboard para IP {client_ip or 'desconhecido'}")
     return False
 
 
@@ -37,7 +37,7 @@ def index():
     o mecanismo padrão do Flask de resolver o caminho do arquivo, em vez de
     abrir/ler o HTML manualmente."""
     if not _frontend_access_allowed():
-        return "Access denied.", 403
+        return "Acesso negado.", 403
     return render_template("index.html")
 
 
