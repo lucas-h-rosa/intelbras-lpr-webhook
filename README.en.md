@@ -51,7 +51,7 @@ Details for each step below.
 
 ## ✨ Key Features
 
-- Receives the LPR webhook — accepts both route prefixes named in the camera's official documentation (`/NotificationInfo/...` and `/Notification/...`), avoiding `404`s regardless of firmware.
+- Receives the LPR webhook - accepts both route prefixes named in the camera's official documentation (`/NotificationInfo/...` and `/Notification/...`), avoiding `404`s regardless of firmware.
 - Persists to PostgreSQL via SQLAlchemy.
 - Deduplicates repeated reads of the same plate within a 30-second window.
 - Stores capture images on disk, with automatic cleanup of the oldest ones.
@@ -121,12 +121,12 @@ intelbras-lpr-webhook/
 
 ### Organization
 
-- **main.py**: service bootstrap — loads the environment, connects to PostgreSQL and starts the Waitress server.
+- **main.py**: service bootstrap - loads the environment, connects to PostgreSQL and starts the Waitress server.
 - **src/lpr_webhook/app.py**: application factory, builds the Flask app with CORS and registers the blueprints.
 - **src/lpr_webhook/routes/**: HTTP layer, split by responsibility (camera, API, web).
 - **src/lpr_webhook/services/**: business logic (read capture, image cleanup).
 - **src/lpr_webhook/database.py** + **models.py** + **repository.py**: persistence layer.
-- **src/lpr_webhook/logging_setup.py** + **terminal.py**: observability — structured logs and terminal output.
+- **src/lpr_webhook/logging_setup.py** + **terminal.py**: observability - structured logs and terminal output.
 
 ---
 
@@ -142,19 +142,19 @@ intelbras-lpr-webhook/
 
 **Configuration:** python-dotenv
 
-**Frontend:** HTML + Bootstrap 5, no framework — served by Flask itself via Jinja
+**Frontend:** plain HTML + CSS ([Inter](https://fonts.google.com/specimen/Inter) font via Google Fonts), no JS framework - served by Flask itself via Jinja
 
 ---
 
 ## 📡 How the Webhook Works
 
-The Intelbras camera uses the **Push** function: as soon as it detects a read, it sends a `POST` with the JSON payload to the endpoint configured on the device — the application stays passive, only receiving and answering `HTTP 200`.
+The Intelbras camera uses the **Push** function: as soon as it detects a read, it sends a `POST` with the JSON payload to the endpoint configured on the device - the application stays passive, only receiving and answering `HTTP 200`.
 
 The official documentation is inconsistent about the route prefix: the code examples use `/NotificationInfo/...`, while the glossary tables list `/Notification/...` (without the "Info" suffix). This project registers **both prefixes** for all three endpoints, so it doesn't matter which form the camera's firmware actually uses:
 
-1. `POST /NotificationInfo/TollgateInfo` (and `/Notification/TollgateInfo`) — main event, carrying the plate, vehicle and (optionally) a base64 snapshot.
-2. `POST /NotificationInfo/KeepAlive` (and `/Notification/KeepAlive`) — the device's periodic heartbeat.
-3. `POST /NotificationInfo/DeviceInfo` (and `/Notification/DeviceInfo`) — device metadata.
+1. `POST /NotificationInfo/TollgateInfo` (and `/Notification/TollgateInfo`) - main event, carrying the plate, vehicle and (optionally) a base64 snapshot.
+2. `POST /NotificationInfo/KeepAlive` (and `/Notification/KeepAlive`) - the device's periodic heartbeat.
+3. `POST /NotificationInfo/DeviceInfo` (and `/Notification/DeviceInfo`) - device metadata.
 
 Responses follow the camera's official contract (a flat object with `Result`/`DeviceID`/`PlateNumber` for `TollgateInfo`, an empty body for `KeepAlive`). See [`docs/intelbras-lpr-push-webhook.md`](docs/intelbras-lpr-push-webhook.md) for the full payload reference, including HTTP Digest authentication and the alternative Subscribe mode.
 
@@ -164,7 +164,7 @@ Responses follow the camera's official contract (a flat object with `Result`/`De
 
 - **Console:** [`RichHandler`](https://rich.readthedocs.io/en/stable/logging.html) colors output by level (`INFO`/`WARNING`/`ERROR`) and renders readable tracebacks; server boot prints a banner, a summary of the loaded configuration and a table with the ready-to-use URLs.
 - **File:** every event is written as a JSON line to `logs/app.jsonl` (auto-rotated at 5 MB, up to 5 files), easy to `grep`, parse, or ship to an observability tool.
-- The level (`INFO`/`WARNING`/`ERROR`) and the logger name (e.g. `LPR_WEBHOOK.database`) follow the `logging` module's own English convention; the message text itself — what's actually happening, e.g. "Conectando ao PostgreSQL..." — is in Portuguese, matching the dashboard UI. This is a deliberate choice for a project run and read by a Portuguese-speaking operator.
+- The level (`INFO`/`WARNING`/`ERROR`) and the logger name (e.g. `LPR_WEBHOOK.database`) follow the `logging` module's own English convention; the message text itself - what's actually happening, e.g. "Conectando ao PostgreSQL..." - is in Portuguese, matching the dashboard UI. This is a deliberate choice for a project run and read by a Portuguese-speaking operator.
 
 ---
 
@@ -172,7 +172,7 @@ Responses follow the camera's official contract (a flat object with `Result`/`De
 
 - Identifiers, functions and file structure stay in English.
 - Log messages stay in Portuguese (level and logger name follow the `logging` module's English convention); the camera's ack response (`Result`/`DeviceID`/`PlateNumber`) follows the official contract, in English, since it's an external protocol.
-- Code comments stay in Portuguese, reserved for non-obvious decisions — the "why", not the "what".
+- Code comments stay in Portuguese, reserved for non-obvious decisions - the "why", not the "what".
 - All interaction with the camera is isolated in `src/lpr_webhook/routes/camera.py` and `src/lpr_webhook/services/plate_capture.py`.
 - No credentials are committed: `.env` stays out of the repository, only `.env.example` is versioned.
 
@@ -181,7 +181,7 @@ Responses follow the camera's official contract (a flat object with `Result`/`De
 ## ⚙️ Requirements
 
 - Python >= 3.10
-- A reachable PostgreSQL instance — **required**, there is no local fallback
+- A reachable PostgreSQL instance - **required**, there is no local fallback
 
 > Without PostgreSQL configured or reachable, the server does not start: `main.py` fails fast with a clear message instead of continuing in a degraded state.
 
@@ -189,13 +189,31 @@ Responses follow the camera's official contract (a flat object with `Result`/`De
 
 ## 🔧 Installation
 
-```bash
+### Windows (PowerShell or CMD)
+
+```powershell
 git clone https://github.com/lucas-h-rosa/intelbras-lpr-webhook.git
 cd intelbras-lpr-webhook
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
+copy .env.example .env
 ```
+
+### Linux / macOS
+
+```bash
+git clone https://github.com/lucas-h-rosa/intelbras-lpr-webhook.git
+cd intelbras-lpr-webhook
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+> On Linux, `psycopg2-binary` usually needs PostgreSQL's development libraries to build native dependencies (`libpq`). If the install fails, install them first: Debian/Ubuntu `sudo apt install libpq-dev python3-dev`; Fedora `sudo dnf install libpq-devel python3-devel`; Arch `sudo pacman -S postgresql-libs`.
+
+After installing (on either OS), edit the newly created `.env` with your PostgreSQL credentials before moving on to [Environment Configuration](#-environment-configuration).
 
 ---
 
@@ -225,7 +243,7 @@ FRONTEND_ALLOWED_IPS=127.0.0.1,::1
 | `WEBHOOK_HOST` | `127.0.0.1` | Informational host used in the logs |
 | `FRONTEND_ALLOWED_IPS` | empty | IPs/networks allowed to reach the dashboard, comma-separated. Empty allows everyone |
 
-Important: never publish a `.env` file with real credentials — it's already covered by `.gitignore`.
+Important: never publish a `.env` file with real credentials - it's already covered by `.gitignore`.
 
 ---
 
@@ -272,7 +290,7 @@ python scripts/send_test_plate.py
 ## 🔒 Security
 
 - `FRONTEND_ALLOWED_IPS` restricts dashboard access by IP/network; leave it empty only for local testing.
-- No credential is hardcoded — everything comes from `.env`, which is never committed.
+- No credential is hardcoded - everything comes from `.env`, which is never committed.
 - The server fails fast (won't start) if PostgreSQL isn't configured/reachable, instead of running in an inconsistent state.
 
 ---
@@ -281,9 +299,9 @@ python scripts/send_test_plate.py
 
 | Symptom | Likely cause |
 | --- | --- |
-| `WEBHOOK_PORT is not set in .env` | Set the port in `.env` before starting |
+| `WEBHOOK_PORT não definido no .env` | Set the port in `.env` before starting (log messages are in Portuguese, see [Logging and Terminal](#-logging-and-terminal)) |
 | Server fails to start with a PostgreSQL error | Check `POSTGRES_*`/`DATABASE_URL` in `.env` and whether PostgreSQL is reachable |
-| Dashboard returns `Access denied` | Your IP isn't listed in `FRONTEND_ALLOWED_IPS` |
+| Dashboard returns `Acesso negado` | Your IP isn't listed in `FRONTEND_ALLOWED_IPS` |
 | Reads don't show up on the dashboard | Check that the camera is configured to push to `/NotificationInfo/TollgateInfo` (or `/Notification/TollgateInfo`) on the right port |
 
 Full logs are written to `logs/app.jsonl` (JSON Lines, one event per line).
@@ -292,14 +310,15 @@ Full logs are written to `logs/app.jsonl` (JSON Lines, one event per line).
 
 ## ⚠️ Disclaimer
 
-Personal project built to consolidate hands-on experience with webhook integrations and data persistence in a real environment. Adjust the endpoints and payload to match your exact Intelbras camera model — check the manufacturer's technical manual alongside [`docs/intelbras-lpr-push-webhook.md`](docs/intelbras-lpr-push-webhook.md).
+Personal project built to consolidate hands-on experience with webhook integrations and data persistence in a real environment. Adjust the endpoints and payload to match your exact Intelbras camera model - check the manufacturer's technical manual alongside [`docs/intelbras-lpr-push-webhook.md`](docs/intelbras-lpr-push-webhook.md).
 
 ---
 
 ## 👨‍💻 Author
 
-**Lucas Hochmann Rosa** — Full Stack Developer
+**Lucas Hochmann Rosa**
 
+- Repository: <https://github.com/lucas-h-rosa/intelbras-lpr-webhook>
 - GitHub: <https://github.com/lucas-h-rosa>
 - LinkedIn: <https://www.linkedin.com/in/lucas-hochmann-rosa>
 
