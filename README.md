@@ -321,6 +321,7 @@ Projeto pessoal construído para consolidar experiência prática com integraç�
 - Repositório: <https://github.com/lucas-h-rosa/intelbras-lpr-webhook>
 - GitHub: <https://github.com/lucas-h-rosa>
 - LinkedIn: <https://www.linkedin.com/in/lucas-hochmann-rosa>
+- E-mail: contato.lucashrosa@gmail.com
 
 ---
 
