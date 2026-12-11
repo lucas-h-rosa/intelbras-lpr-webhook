@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/lucas-h-rosa/portfolio-web/main/docs/portfolio.schema.json",
+  "name": "Intelbras LPR Webhook",
+  "group": "Integração",
+  "tagline": "Recepção e consulta de leituras de placas por webhook, com painel web e persistência em PostgreSQL.",
+  "problem": "Transformar eventos de uma câmera em registros consultáveis e evitar leituras repetidas.",
+  "solution": "Aplicação Flask organizada em rotas, serviços e persistência com SQLAlchemy.",
+  "detail": "Deduplicação em janela de 30 segundos, filtros por placa e período e logs estruturados.",
+  "stack": [
+    "Python",
+    "Flask",
+    "PostgreSQL",
+    "Webhooks"
+  ],
+  "featured": true,
+  "order": 3,
+  "image": "docs/cover.webp",
+  "imageAlt": "Terminal com o banner do Intelbras LPR Webhook, a configuração inicial e as URLs do dashboard, da API e dos webhooks."
+}
