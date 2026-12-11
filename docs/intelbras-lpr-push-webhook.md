@@ -2,7 +2,7 @@
 
 Integrando a tecnologia de leitura de placas veiculares.
 
-Guia de referência para integração de eventos LPR via função Push, baseado na documentação técnica oficial Intelbras (VIP-7260-LPR-IA-FT-G2) e adaptado ao fluxo deste projeto.
+Guia de referência para integração de eventos LPR via função Push, escrito pelo autor a partir da documentação recebida do suporte de integração da Intelbras (modelo VIP-7260-LPR-IA-FT-G2) e adaptado ao fluxo deste projeto. O documento original não é redistribuído aqui, e a Intelbras não tem relação com este projeto.
 
 ---
 

@@ -312,6 +312,8 @@ Logs completos ficam em `logs/app.jsonl` (JSON Lines, um evento por linha).
 
 Projeto pessoal construído para consolidar experiência prática com integrações de webhook e persistência de dados em ambiente real. Adapte os endpoints e o payload conforme o modelo exato da sua câmera Intelbras - consulte o manual técnico do fabricante em conjunto com [`docs/intelbras-lpr-push-webhook.md`](docs/intelbras-lpr-push-webhook.md).
 
+Intelbras é marca de seus titulares e não tem relação com este projeto. O guia em `docs/` foi escrito a partir da documentação recebida do suporte de integração da empresa.
+
 ---
 
 ## 👨‍💻 Autor
