@@ -10,14 +10,14 @@
   <a href="docs/intelbras-lpr-push-webhook.md">
     <img src="https://img.shields.io/badge/Docs-LPR-0369a1?style=for-the-badge&logo=readthedocs">
   </a>
-  <a href="#-tecnologias-utilizadas">
+  <a href="#-tecnologias">
     <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white">
   </a>
-  <a href="#-tecnologias-utilizadas">
+  <a href="#-tecnologias">
     <img src="https://img.shields.io/badge/Flask-3.x-000000?style=for-the-badge&logo=flask&logoColor=white">
   </a>
   <a href="LICENSE">
-    <img src="https://img.shields.io/badge/Licen%C3%A7a-MIT-2ea44f?style=for-the-badge">
+    <img src="https://img.shields.io/badge/Licença-MIT-2ea44f?style=for-the-badge">
   </a>
 </p>
 
@@ -27,7 +27,7 @@
 
 ---
 
-## ⚡ Início rápido
+## ⚡ Início Rápido
 
 ```bash
 git clone https://github.com/lucas-h-rosa/intelbras-lpr-webhook.git
@@ -49,7 +49,7 @@ O **intelbras-lpr-webhook** recebe eventos `POST` enviados pela função Push de
 
 ---
 
-## ✨ Principais Funcionalidades
+## ✨ Funcionalidades
 
 - Recebimento do webhook LPR - aceita os dois prefixos de rota citados na documentação oficial da câmera (`/NotificationInfo/...` e `/Notification/...`), evitando `404` independente do firmware.
 - Persistência em PostgreSQL via SQLAlchemy.
@@ -64,22 +64,21 @@ O **intelbras-lpr-webhook** recebe eventos `POST` enviados pela função Push de
 
 ## 🧭 Sumário
 
-- [Arquitetura](#-arquitetura)
-- [Mapa dos Módulos](#-mapa-dos-módulos)
-- [Tecnologias utilizadas](#-tecnologias-utilizadas)
+- [Arquitetura](#️-arquitetura)
+- [Tecnologias](#-tecnologias)
 - [Como funciona o webhook](#-como-funciona-o-webhook)
-- [Logging e terminal](#-logging-e-terminal)
-- [Regras da construção do projeto](#-regras-da-construção-do-projeto)
-- [Requisitos](#-requisitos)
+- [Logging e terminal](#️-logging-e-terminal)
+- [Regras de construção do projeto](#-regras-de-construção-do-projeto)
+- [Requisitos](#️-requisitos)
 - [Instalação](#-instalação)
-- [Configuração de Ambiente](#-configuração-de-ambiente)
-- [Execução](#-execução)
+- [Variáveis de Ambiente](#-variáveis-de-ambiente)
+- [Execução](#️-execução)
 - [Endpoints Principais](#-endpoints-principais)
 - [Testes Locais Rápidos](#-testes-locais-rápidos)
 - [Segurança](#-segurança)
 - [Quando parar de funcionar](#-quando-parar-de-funcionar)
-- [Avisos](#-avisos)
-- [Autor](#-autor)
+- [Avisos](#️-avisos)
+- [Autor](#‍-autor)
 - [Licença](#-licença)
 
 ---
@@ -130,7 +129,7 @@ intelbras-lpr-webhook/
 
 ---
 
-## 🧰 Tecnologias utilizadas
+## 🧰 Tecnologias
 
 **Runtime:** Python 3.10+
 
@@ -168,7 +167,7 @@ As respostas seguem o contrato oficial da câmera (objeto plano com `Result`/`De
 
 ---
 
-## 📐 Regras da construção do projeto
+## 📐 Regras de construção do projeto
 
 - Identificadores, funções e estrutura de arquivos ficam em inglês.
 - Mensagens de log ficam em português (nível e nome do logger seguem o inglês padrão do módulo `logging`); a resposta da câmera (`Result`/`DeviceID`/`PlateNumber`) segue o contrato oficial, em inglês, por ser um protocolo externo.
@@ -213,11 +212,11 @@ cp .env.example .env
 
 > No Linux, `psycopg2-binary` costuma exigir as bibliotecas de desenvolvimento do PostgreSQL para compilar dependências nativas (`libpq`). Se a instalação falhar, instale primeiro: Debian/Ubuntu `sudo apt install libpq-dev python3-dev`; Fedora `sudo dnf install libpq-devel python3-devel`; Arch `sudo pacman -S postgresql-libs`.
 
-Depois de instalar (em qualquer sistema), edite o `.env` recém-criado com as credenciais do seu PostgreSQL antes de seguir para a seção [Configuração de Ambiente](#-configuração-de-ambiente).
+Depois de instalar (em qualquer sistema), edite o `.env` recém-criado com as credenciais do seu PostgreSQL antes de seguir para a seção [Configuração de Ambiente](#-variáveis-de-ambiente).
 
 ---
 
-## 🔐 Configuração de Ambiente
+## 🔐 Variáveis de Ambiente
 
 Crie `.env` com base em `.env.example`:
 

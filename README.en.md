@@ -27,7 +27,7 @@
 
 ---
 
-## ⚡ Quick start
+## ⚡ Quick Start
 
 ```bash
 git clone https://github.com/lucas-h-rosa/intelbras-lpr-webhook.git
@@ -64,22 +64,21 @@ Details for each step below.
 
 ## 🧭 Table of Contents
 
-- [Architecture](#-architecture)
-- [Module Map](#-module-map)
+- [Architecture](#️-architecture)
 - [Tech Stack](#-tech-stack)
 - [How the Webhook Works](#-how-the-webhook-works)
-- [Logging and Terminal](#-logging-and-terminal)
+- [Logging and Terminal](#️-logging-and-terminal)
 - [Project Ground Rules](#-project-ground-rules)
-- [Requirements](#-requirements)
+- [Requirements](#️-requirements)
 - [Installation](#-installation)
-- [Environment Configuration](#-environment-configuration)
-- [Usage](#-usage)
+- [Environment Variables](#-environment-variables)
+- [Usage](#️-usage)
 - [Main Endpoints](#-main-endpoints)
 - [Quick Local Tests](#-quick-local-tests)
 - [Security](#-security)
 - [When It Stops Working](#-when-it-stops-working)
-- [Disclaimer](#-disclaimer)
-- [Author](#-author)
+- [Disclaimer](#️-disclaimer)
+- [Author](#‍-author)
 - [License](#-license)
 
 ---
@@ -213,11 +212,11 @@ cp .env.example .env
 
 > On Linux, `psycopg2-binary` usually needs PostgreSQL's development libraries to build native dependencies (`libpq`). If the install fails, install them first: Debian/Ubuntu `sudo apt install libpq-dev python3-dev`; Fedora `sudo dnf install libpq-devel python3-devel`; Arch `sudo pacman -S postgresql-libs`.
 
-After installing (on either OS), edit the newly created `.env` with your PostgreSQL credentials before moving on to [Environment Configuration](#-environment-configuration).
+After installing (on either OS), edit the newly created `.env` with your PostgreSQL credentials before moving on to [Environment Configuration](#-environment-variables).
 
 ---
 
-## 🔐 Environment Configuration
+## 🔐 Environment Variables
 
 Create `.env` based on `.env.example`:
 
